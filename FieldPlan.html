@@ -5734,15 +5734,16 @@ function rOmRecs(){
       b.fields[p.FieldId]=1;
       if(p.ProductName&&b.prods.indexOf(p.ProductName)<0)b.prods.push(p.ProductName);
     });
-    var done={};
+    var done={},abd={};
     rrows.forEach(function(r){
       if(r.HoldingId!=='15859'||!r.PlanKey)return;
+      if(r.CroppingStatus==='Abandoned')(abd[r.PlanKey]=abd[r.PlanKey]||{})[r.FieldId]=1; // 30/11/26: abandoned fields drop off the rec
       if(r.CroppingStatus==='Done'||r.CroppingStatus==='PartiallyDone')(done[r.PlanKey]=done[r.PlanKey]||{})[r.FieldId]=(r.EndTime||r.StartTime||'').slice(0,10)||'1';
     });
     var open=[],started=[],finished=[],untracked=0,abandoned=0;
     Object.keys(byplan).forEach(function(k){
       var b=byplan[k];
-      var fl=Object.keys(b.fields),d=done[k]||{};
+      var ab=abd[k]||{},d=done[k]||{},fl=Object.keys(b.fields).filter(function(x){return !ab[x]||d[x];});b.abN=Object.keys(b.fields).length-fl.length;
       b.n=fl.length;
       b.dn=fl.filter(function(x){return d[x];}).length;
       b.ha=fl.reduce(function(a,x){return a+(fha[x]||0);},0);
@@ -5771,7 +5772,7 @@ function rOmRecs(){
         +'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">'
         +'<span style="font-weight:700;font-size:12.5px"><span class="om-rl" data-ref="'+b.year.slice(2)+'.'+b.num+'">Rec '+b.year.slice(2)+'.'+b.num+'</span> '+b.name+'</span>'
         +'<span style="font-size:10.5px;color:var(--tx3)">'+b.type+' · '+b.year+' · planned '+(b.date?b.date.slice(8,10)+'/'+b.date.slice(5,7):'—')+'</span>'
-        +'<span style="font-size:10.5px;color:var(--tx3)">'+b.n+' field'+(b.n===1?'':'s')+' · '+b.ha.toFixed(1)+'ha'+(showOut?' · <strong style="color:#c05000">'+b.dn+'/'+b.n+' done</strong>':'')+'</span>'
+        +'<span style="font-size:10.5px;color:var(--tx3)">'+b.n+' field'+(b.n===1?'':'s')+' · '+b.ha.toFixed(1)+'ha'+(showOut?' · <strong style="color:#c05000">'+b.dn+'/'+b.n+' done</strong>':'')+(b.abN?' · <span title="Abandoned in Omnia — not shown or counted">'+b.abN+' abandoned</span>':'')+'</span>'
         +'</div>'+prods+chips+'</div>';
     }
     function section(title,col,arr,showOut,emptyMsg){
