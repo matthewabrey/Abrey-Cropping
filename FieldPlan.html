@@ -5944,21 +5944,23 @@ function rOmAlerts(keepTicks){
       var dim=b.allT?'opacity:.5;':'';
       var newB=b.hit.some(function(h){return h.d>=yday;})?'<span style="background:#e67e22;color:#fff;border-radius:4px;padding:1px 6px;font-size:10px;margin-left:6px">NEW</span>':'';
       var days=b.a+(b.b?'–'+b.b:'');
-      return '<div style="display:flex;gap:12px;padding:10px 14px;border-top:1px solid var(--bd);'+dim+'">'
-        +'<div style="flex:1;font-size:12.5px">'
-        +'<div>'+(function(){ // previous rec number first, then which fields were sprayed when
-            var byRef={};b.hit.forEach(function(h){(byRef[h.ref]=byRef[h.ref]||[]).push(h);});
+      // second line: why (previous rec, fields and spray dates)
+      var why=(function(){var byRef={};b.hit.forEach(function(h){(byRef[h.ref]=byRef[h.ref]||[]).push(h);});
             return Object.keys(byRef).sort().map(function(rf){var pn='';for(var pk in plans){if(plans[pk].ref===rf){pn=plans[pk].name;break;}}
-              return '<b>'+(rf||'?')+'</b> '+(pn?'<b>“'+omaEsc(pn)+'”</b>':(b.prevIsRef?'':b.est+' '+omaEsc(b.prev)))+' – '+byRef[rf].map(function(h){return omaEsc(h.n)+' sprayed '+omaFmt(h.d);}).join(', ');}).join('; ');
-          })()+newB+' → Rec <b>'+b.ref+'</b> <b>“'+omaEsc(b.name)+'”</b> <span style="color:var(--tx3)">· '+days+' days after</span></div>'
+              return 'Rec '+(rf||'?')+' '+(pn?'“'+omaEsc(pn)+'”':(b.prevIsRef?'':b.est+' '+omaEsc(b.prev)))+' – '+byRef[rf].map(function(h){return omaEsc(h.n)+' sprayed '+omaFmt(h.d);}).join(', ');}).join('; ');})()
+        +' → Rec '+b.ref+' “'+omaEsc(b.name)+'” is '+days+' days after';
+      // 03/12/26 simple layout: [tick] rec number — due date, then a smaller line underneath explaining why
+      return '<div style="padding:9px 14px;border-top:1px solid var(--bd);'+dim+'">'
         +b.groups.map(function(g){
-          return '<div style="margin-top:5px;display:flex;gap:8px;align-items:flex-start;'+(g.t&&!b.allT?'opacity:.5;':'')+'"><input type="checkbox" '+(g.t?'checked':'')+' onclick="omaTick(\''+g.key+'\',this.checked)" title="Tick when this due date has been entered in Omnia" style="width:17px;height:17px;cursor:pointer;margin-top:1px;flex:none"><div style="padding-left:8px;border-left:3px solid #1a5c2e">'
-            +'Due date <b style="color:#1a5c2e;font-size:13.5px">'+omaFmt(g.due)+(g.dueEnd!==g.due?'–'+omaFmt(g.dueEnd):'')+'</b>'+(g.due2?' <span style="color:var(--tx3)">(window '+omaFmt(g.due)+' – '+omaFmt(g.due2)+')</span>':'')
-            +(b.groups.length>1?' — '+g.f.map(function(h){return omaEsc(h.n);}).join(', '):'')
-            +(g.t?'<div style="font-size:11px;color:var(--tx3)">✓ Ticked by '+omaEsc(g.t.name||g.t.by)+' '+omaFmt((g.t.at||'').slice(0,10))+' — clears when Omnia shows the date</div>':'')+'</div></div>';
+          return '<div style="display:flex;gap:10px;align-items:center;margin:2px 0;'+(g.t&&!b.allT?'opacity:.5;':'')+'"><input type="checkbox" '+(g.t?'checked':'')+' onclick="omaTick(\''+g.key+'\',this.checked)" title="Tick when this due date has been entered in Omnia" style="width:19px;height:19px;cursor:pointer;flex:none">'
+            +'<span style="font-size:15px;font-weight:700">'+b.ref+' &nbsp;due date <span style="color:#1a5c2e">'+omaFmt(g.due)+(g.dueEnd!==g.due?'–'+omaFmt(g.dueEnd):'')+'</span></span>'
+            +(g.due2?'<span style="color:var(--tx3);font-size:12px;font-weight:700">window '+omaFmt(g.due)+' – '+omaFmt(g.due2)+'</span>':'')
+            +(b.groups.length>1?'<span style="font-size:12px;color:#555">'+g.f.map(function(h){return omaEsc(h.n);}).join(', ')+'</span>':'')+newB
+            +(g.t?'<span style="font-size:11px;color:var(--tx3)">✓ ticked by '+omaEsc(g.t.name||g.t.by)+' '+omaFmt((g.t.at||'').slice(0,10))+' — clears when Omnia shows the date</span>':'')+'</div>';
         }).join('')
-        +(b.miss.length?'<div style="margin-top:3px;font-size:11.5px;color:#c0392b">⚠ Not all fields have had '+omaEsc(b.prev)+': '+b.miss.map(omaEsc).join(', ')+'</div>':'')
-        +'</div></div>';
+        +'<div style="margin:2px 0 0 29px;font-size:11.5px;color:var(--tx3)">'+why+'</div>'
+        +(b.miss.length?'<div style="margin:2px 0 0 29px;font-size:11.5px;color:#c0392b">⚠ Not all fields have had '+omaEsc(b.prev)+': '+b.miss.map(omaEsc).join(', ')+'</div>':'')
+        +'</div>';
     }
     function box(title,col,inner,count){return '<div style="background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:16px"><div style="padding:8px 14px;background:'+col+';color:#fff;font-weight:700;font-size:13px">'+title+' ('+count+')</div>'+inner+'</div>';}
     var nOpen=ready.filter(function(b){return !b.allT;}).length;
