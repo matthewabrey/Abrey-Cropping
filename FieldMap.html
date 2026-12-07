@@ -444,7 +444,7 @@ function go(key,val){
     _envLayers.forEach(function(p){try{map.removeLayer(p);}catch(e){}});_envLayers=[];_envOn=false;
     var eb=document.getElementById('env-btn');if(eb)eb.classList.remove('on');
     updateEnvLegend();
-    document.querySelectorAll('.vb').forEach(function(b){b.classList.toggle('on',b.dataset.v===val);});
+    document.querySelectorAll('.vb[data-v]').forEach(function(b){b.classList.toggle('on',b.dataset.v===val);});
     document.querySelectorAll('.cc').forEach(function(c){c.classList.remove('on');c.querySelector('input').checked=false;});
   }
   if(key==='year'){
@@ -948,6 +948,12 @@ function iugDraw(){
   });
 }
 function iugAll(on){['iug-lines','iug-hyd','iug-gv'].forEach(function(id){document.getElementById(id).checked=on;});iugDraw();}
+// Keep pipes/hydrants on top of field boundaries whenever the field view is redrawn (07/12/26)
+function _overlaysFront(){
+  [_pipeLayers,_hydLayers,_gvLayers,_iugLayers].forEach(function(a){(a||[]).forEach(function(l){try{if(l.bringToFront)l.bringToFront();}catch(e){}});});
+}
+var _renderBase=render;
+render=function(){var r=_renderBase.apply(this,arguments);_overlaysFront();return r;};
 function toggleIUG(){
   var btn=document.getElementById('iug-btn'),opts=document.getElementById('iug-opts');
   _iugOn=!_iugOn;
