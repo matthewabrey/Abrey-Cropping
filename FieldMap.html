@@ -12,7 +12,8 @@ html,body{height:100%;font-family:'Segoe UI',Arial,sans-serif;background:#0d1f14
 
 /* Sidebar */
 #sb{width:240px;min-width:240px;background:#1a3d2b;display:flex;flex-direction:column;
-  box-shadow:2px 0 8px rgba(0,0,0,.5);transition:width .2s,min-width .2s;z-index:1000;overflow:hidden}
+  box-shadow:2px 0 8px rgba(0,0,0,.5);transition:width .2s,min-width .2s;z-index:1000;overflow-x:hidden;overflow-y:auto}
+#sb>*{flex-shrink:0} #sb>#leg{flex:1 0 auto} /* side menu scrolls as a whole (07/12/26) */
 #sb.hide{width:0;min-width:0}
 #sb-head{background:#0d2a1c;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
 #sb-head h1{color:#a8d5b5;font-size:13px;font-weight:700;letter-spacing:.5px}
