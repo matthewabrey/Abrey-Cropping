@@ -2619,12 +2619,51 @@ function zoneWater(zCfg, yr){
 
 var wtYr='2027';
 
+// ── ACTUAL water use from the Irrigation app (irr_live.json → fields: [oid|estate|field, date, mm told, mm applied])
+// Season = calendar year Jan–Dec. IRR_TRIAL: while trialling, passes logged before 1 Jan against the app's
+// live season also count for that season (Nov/Dec 2026 tests → 2027). Set false once the season starts for real.
+var IRR_TRIAL=true;
+function irrFieldMap(){
+  if(window._irrOidMap) return window._irrOidMap;
+  var m={}; F.forEach(function(f){ if(f.oid&&f.oid!=='none') m[String(f.oid)]=f; var k=f.estate+'|'+f.field; if(!m[k]) m[k]=f; });
+  return (window._irrOidMap=m);
+}
+function irrPassesFor(yr){
+  var L=window._irrLive; if(!L||!L.fields) return {list:[],unmatched:0};
+  var M=irrFieldMap(), out=[], un=0;
+  L.fields.forEach(function(p){
+    var ap=+p[3]||0; if(ap<=5) return;                       // passes of 5mm or less never count
+    var y=String(p[1]).slice(0,4);
+    if(!(y===yr||(IRR_TRIAL&&String(L.season)===yr&&y<yr))) return;
+    var f=M[String(p[0])]; if(!f){un++;return;}
+    out.push({f:f,d:p[1],mm:ap,acin:ap/25.4*f.ha*2.471});
+  });
+  return {list:out,unmatched:un};
+}
+function irrHasYear(yr){ var L=window._irrLive; return !!(L&&(String(L.season)===yr||irrPassesFor(yr).list.length)); }
+function zoneActual(zCfg,yr){
+  var set=new Set(zoneFields(zCfg,yr)), t=0, n=0;
+  irrPassesFor(yr).list.forEach(function(p){ if(set.has(p.f)){t+=p.acin;n++;} });
+  return {acin:t,n:n};
+}
+function irrBuildEstMon(j){ // m³ per estate per month for the monthly actuals table (getAct)
+  if(!j||!j.fields) return;
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], EM={};
+  window._irrLive=j; window._irrOidMap=null;
+  irrPassesFor(String(j.season)).list.forEach(function(p){
+    var ek=(p.f.estate==='Blakeney'||p.f.estate==='Wretham')?'Blakeney_Wretham':p.f.estate.replace(/[^a-z0-9]/gi,'_');
+    var mo=MN[(+String(p.d).slice(5,7))-1]; if(!mo) return;
+    EM[ek]=EM[ek]||{}; EM[ek][mo]=(EM[ek][mo]||0)+p.acin*102.7903;
+  });
+  j.est_mon=EM;
+}
+
 function rWt(){
   if(window._irrLive===undefined){
     window._irrLive=null;
     fetch('https://raw.githubusercontent.com/matthewabrey/Abrey-Cropping/main/irr_live.json?v='+Math.floor(Date.now()/600000))
       .then(function(r){return r.ok?r.json():null;})
-      .then(function(j){window._irrLive=j||null;if(tab==='wt')rWt();})
+      .then(function(j){window._irrLive=j||null;window._irrOidMap=null;if(j)irrBuildEstMon(j);if(tab==='wt')rWt();})
       .catch(function(){});
   }
   var AY2=['2027','2028','2029','2030','2031','2032'];
@@ -2675,7 +2714,7 @@ function rWt(){
   }
 
   // ── fuel gauge SVG for a zone
-  function fuelGauge(pct, label, used, budget, cost, vegHa, machines){
+  function fuelGauge(pct, label, used, budget, cost, vegHa, machines, act){
     var col=pct>110?'#922b21':pct>97?'#c0392b':pct>80?'#e67e22':pct>50?'#27ae60':'#2980b9';
     var bgCard=pct>97?'#fef0f0':pct>80?'#fff8f0':'#f8faf8';
     var borderCard=pct>97?'#f1948a':pct>80?'#f0a070':'#cde';
@@ -2687,7 +2726,8 @@ function rWt(){
       +'<div style="font-size:10.5px;font-weight:700;color:#1a5c2e;text-align:center;margin-bottom:6px;height:34px;overflow:hidden;line-height:1.25">'+label+'</div>'
       +'<div style="display:flex;gap:9px;justify-content:center;align-items:flex-end">'
       +'<div style="position:relative;width:40px;height:132px;background:#eceff1;border:1.5px solid #b0bec5;border-radius:9px;overflow:hidden">'
-        +'<div style="position:absolute;bottom:0;left:0;right:0;height:'+fill+'%;background:'+col+'"></div>'
+        +'<div style="position:absolute;bottom:0;left:0;right:0;height:'+fill+'%;background:'+col+(act?';opacity:.35':'')+'"></div>'
+        +(act?'<div title="Actual applied (Irrigation app)" style="position:absolute;bottom:0;left:8px;right:8px;height:'+Math.min(100,Math.max(0,act.pct))+'%;background:#1f3f8f;border-radius:3px 3px 0 0"></div>':'')
         +'<div style="position:absolute;bottom:80%;left:0;right:0;border-top:1.5px dashed rgba(0,0,0,.3)"></div>'
         +(over?'<div style="position:absolute;top:0;left:0;right:0;height:6px;background:#922b21"></div>':'')
       +'</div>'
@@ -2700,6 +2740,7 @@ function rWt(){
       +'<div style="text-align:center;font-size:10.5px;line-height:1.7;border-top:1px solid rgba(0,0,0,.08);margin-top:7px;padding-top:5px">'
       +(vegHa>0?'<span style="color:#1a5c2e;font-weight:600">'+Math.round(vegHa)+'ha veg</span>'+(machines?' · '+machines+' mach':'')+'<br>':'<span style="color:#aaa">no veg</span><br>')
       +'<span style="color:#999;font-size:9.5px">'+galM+'</span> · <span style="font-weight:700;color:'+col+'">£'+Math.round(cost/1000)+'K</span>'
+      +(act?'<div style="margin-top:4px;padding-top:4px;border-top:1px dashed rgba(0,0,0,.15);color:#1f3f8f;font-size:10px;line-height:1.5"><b>Actual '+act.pct.toFixed(act.pct<10?1:0)+'%</b> used<br>'+Math.round(budget-act.acin).toLocaleString()+' ac-in left<br><span style="font-size:9px;opacity:.8">'+((budget-act.acin)*22611/1e6).toFixed(1)+'M gal left</span></div>':'')
       +'</div>'
       +'</div>';
   }
@@ -2715,7 +2756,9 @@ function rWt(){
     var label=z.name.replace(/^Rackham — /,'Rackham<br>').replace(/^Euston — /,'Euston<br>').replace(/^Gooderham — /,'Gooderham<br>').replace(/^Pickenham — /,'Pickenham<br>');
     if(label.indexOf('<br>')<0) label=label+'<br>&nbsp;';
     if(z.estate==='Chandler') label='Chandler<br><span style="font-size:9px;font-weight:400;color:#777">incl. Lodge Farm Gasthorpe potatoes</span>';
-    return fuelGauge(pct,label,used,budgetAcIn,cost,vegHa,z.machines);
+    var _a=irrHasYear(wtYr)?zoneActual(z,wtYr):null;
+    if(_a) _a.pct=budgetAcIn>0?_a.acin/budgetAcIn*100:0;
+    return fuelGauge(pct,label,used,budgetAcIn,cost,vegHa,z.machines,_a);
   }).join('');
 
   // ── table rows (filtered)
@@ -2751,6 +2794,13 @@ function rWt(){
       +'<div style="height:100%;width:'+Math.min(100,pct)+'%;background:'+barCol+';border-radius:6px"></div></div>'
       +'<span style="font-size:11px;font-weight:bold;color:'+barCol+';min-width:36px">'+pct.toFixed(0)+'%</span>'
       +'</div></td>'
+      +(function(){
+        if(!irrHasYear(wtYr)) return '<td style="text-align:right;color:var(--tx3)">\u2014</td><td></td><td style="text-align:right;color:var(--tx3)">\u2014</td>';
+        var a=zoneActual(z,wtYr), ap=budgetAcIn>0?a.acin/budgetAcIn*100:0, left=budgetAcIn-a.acin;
+        return '<td style="text-align:right;font-weight:bold;color:#1f3f8f">'+Math.round(a.acin).toLocaleString()+'<br><span style="font-size:10px;font-weight:normal;opacity:.7">'+(a.acin*UK_GAL/1e6).toFixed(1)+'M \u00b7 '+a.n+' pass'+(a.n===1?'':'es')+'</span></td>'
+          +'<td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:12px;background:var(--c3);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,ap)+'%;background:#1f3f8f"></div></div><span style="font-size:11px;font-weight:bold;color:#1f3f8f;min-width:36px">'+ap.toFixed(ap<10?1:0)+'%</span></div></td>'
+          +'<td style="text-align:right;font-weight:bold;color:'+(left<0?'#c0392b':'#1f3f8f')+'">'+Math.round(left).toLocaleString()+'<br><span style="font-size:10px;font-weight:normal;opacity:.7">'+(left*UK_GAL/1e6).toFixed(1)+'M</span></td>';
+      })()
       +'<td style="text-align:right"><input type="number" value="'+z.rate+'" step="0.5" onchange="WATER_CFG.zones['+i+'].rate=parseFloat(this.value)||0;rWt()" '
       +'style="width:55px;text-align:right;font-size:12px;border:1px solid transparent;background:transparent;padding:2px 4px;border-radius:3px" '
       +'onfocus="this.style.border=\'1px solid var(--am)\';this.style.background=\'#fff\'" '
@@ -2826,9 +2876,12 @@ function rWt(){
     +'<th>Zone</th>'
     +'<th style="text-align:right">Budget <span style="font-weight:normal;opacity:.7">(editable)</span></th>'
     +'<th style="text-align:right">Budget<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
-    +'<th style="text-align:right">Used<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
+    +'<th style="text-align:right">Predicted<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
     +'<th style="text-align:right">Surplus<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
-    +'<th>% Used</th>'
+    +'<th>% Predicted</th>'
+    +'<th style="text-align:right">Actual used<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
+    +'<th>% Actual</th>'
+    +'<th style="text-align:right">Left<br><span style="font-size:10px;font-weight:normal">ac-in / M UK gal</span></th>'
     +'<th style="text-align:right">&pound; rate <span style="font-weight:normal;opacity:.7">(editable)</span></th>'
     +'<th>Pricing</th>'
     +'<th>Notes</th>'
@@ -2841,7 +2894,11 @@ function rWt(){
     +'<td style="text-align:right">'+Math.round(totalBudget).toLocaleString()+'</td>'
     +'<td style="text-align:right">'+Math.round(totalUsed).toLocaleString()+'</td>'
     +'<td style="text-align:right;color:'+(totalBudget-totalUsed<0?'#c0392b':'#27ae60')+'">'+Math.round(totalBudget-totalUsed).toLocaleString()+'</td>'
-    +'<td></td><td></td><td></td><td></td>'
+    +'<td></td>'
+    +(function(){ if(!irrHasYear(wtYr)) return '<td></td><td></td><td></td>';
+        var ta=filteredZones.reduce(function(a,z){return a+zoneActual(z,wtYr).acin;},0), tp=totalBudget>0?ta/totalBudget*100:0;
+        return '<td style="text-align:right;color:#1f3f8f">'+Math.round(ta).toLocaleString()+'</td><td style="color:#1f3f8f">'+tp.toFixed(tp<10?1:0)+'%</td><td style="text-align:right;color:#1f3f8f">'+Math.round(totalBudget-ta).toLocaleString()+'</td>'; })()
+    +'<td></td><td></td><td></td>'
     +'<td style="text-align:right">&pound;'+Math.round(totalCost).toLocaleString()+'</td>'
     +'<td></td></tr></tfoot>'
     +'</table></div></details>'
@@ -2856,7 +2913,9 @@ function rWt(){
     +'1. Each field\u2019s water need = field acres \u00d7 its crop\u2019s rate (ac-in/acre) \u2014 or the variety rate where one is set below.<br>'
     +'2. Zone budgets are entered in UK gallons; \u00f7 22,611 gives the budget in acre-inches. The gauges show need vs budget for the chosen year.<br>'
     +'3. Cost per zone: <strong>per ac-in</strong> = acre-inches \u00d7 \u00a3 rate. <strong>Per application</strong> = acre-inches \u00f7 0.787 (one 20mm pass) \u00d7 \u00a3 per application \u2014 the zone table also shows the rough number of 20mm passes.<br>'
-    +'4. The monthly split above uses the historical pattern of spend (Apr\u2013Sep) from past years.'
+    +'4. The monthly split above uses the historical pattern of spend (Apr\u2013Sep) from past years.<br>'
+    +'5. <strong style="color:#1f3f8f">Actual</strong> = passes recorded in the Irrigation app (over 5mm only): mm \u00f7 25.4 \u00d7 field acres, added up per zone. Left = budget \u2212 actual. The water year runs Jan\u2013Dec'+(IRR_TRIAL?' (trial passes logged before 1 Jan are counted in the live season for now)':'')+'. On the gauges the dark inner bar is actual, the pale bar is predicted.'
+    +(function(){var L=window._irrLive;if(!L)return '<br><span style="color:#c0392b">Irrigation app data not loaded yet.</span>';var u=irrPassesFor(wtYr).unmatched;return '<br><span style="color:var(--tx3)">Irrigation data as of '+new Date(L.asOf).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(u?' \u2014 <b style="color:#c0392b">'+u+' pass'+(u===1?'':'es')+' not matched to a FieldPlan field</b>':'')+'</span>';})()
     +'</div></div>'
 
     // ── cost by field
