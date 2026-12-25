@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estate schemes</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#fff,#142a35);--ink:light-dark(#13242e,#e9f1ee);--soft:light-dark(#4c5d66,#a9bcc3);--line:light-dark(#d5d8c8,#2b4552);--sea:light-dark(#bfe3ee,#12394a);--act:light-dark(#0b4f6c,#8fd3ea);--onact:light-dark(#fff,#08222e);--brown:light-dark(#8a4513,#e0a878);--warn:light-dark(#fff1c9,#40350f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:800}h2{font-size:24px;margin:26px 0 10px}h3{font-size:18px}p{margin:6px 0}
+.w{max-width:1240px;margin:0 auto;padding-inline:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 14px}
+button.go{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:600}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 10px;font-size:16px}
+input[type=checkbox]{width:24px;min-height:24px;flex:none;accent-color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+a{color:var(--act)}.soft{color:var(--soft)}.sm{font-size:14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scroll{overflow-x:auto}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none;border:1px solid #0005}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);padding:18px 0 0}h1{font-size:34px}
+#est{display:flex;gap:8px;overflow-x:auto;padding:12px 0}#est button{flex:none}
+#est [aria-pressed=true],#codes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav{display:flex;overflow-x:auto}nav button{flex:1 0 auto;border:0;background:none;border-radius:8px 8px 0 0;font-weight:600;padding:8px 9px;font-size:15px}nav [aria-selected=true]{background:var(--bg)}
+</style>
+<header><div class="w">
+<h1>Estate schemes</h1>
+<p>What can be done, what must be left alone, and where.</p>
+<div id="est" role="group" aria-label="Estate"></div>
+<nav role="tablist" id="tabs"></nav>
+</div></header>
+<style>
+main{padding-bottom:60px}.job{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0}
+.job h3{display:flex;gap:8px;align-items:center}.when{font-weight:600;color:var(--act)}.keep .when{color:var(--brown)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}.grid .job{margin:0}
+.yr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:3px 8px;font-size:13px;align-items:center;margin:8px 0 4px}
+.bar{position:relative;height:20px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{position:absolute;inset-block:0;background:var(--act)}.bar i.k{background:repeating-linear-gradient(45deg,var(--brown) 0 3px,transparent 3px 7px)}.bar b{position:absolute;inset-block:0;width:2px;background:var(--ink)}
+.mons{display:grid;grid-template-columns:repeat(12,1fr);text-align:center}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}summary b{font-weight:600}
+.ar{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.flag{background:var(--warn);border-radius:5px;padding:5px 9px;margin:5px 0;font-size:14px}
+.tick{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center;cursor:pointer}.tick>span{flex:1}
+.map{position:relative;background:var(--sea);border-radius:8px;overflow:hidden;touch-action:none;height:min(52vh,620px)}.map svg{width:100%;height:100%;display:block}
+.map path{vector-effect:non-scaling-stroke}.fd{fill:light-dark(#fbfbf2,#1d3642);stroke:light-dark(#9aa58c,#4d6b78);stroke-width:1}.zm{position:absolute;right:8px;top:8px;display:grid;gap:6px}
+#codes{display:flex;gap:6px;overflow-x:auto;padding:10px 0}#codes button{flex:none;display:flex;gap:6px;align-items:center;font-size:14px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}label.f{display:block;font-weight:600;margin:10px 0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+<main class="w" id="main"><p id="load">Loading the field list…</p></main>
+<p class="w sm soft" id="sync" role="status"></p>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const G='https://www.gov.uk/countryside-stewardship-grants/',H='https://www.gov.uk/find-funding-for-land-or-farms/';
+// t: do = job window, k = leave alone. a/b = MM-DD.
+const O={
+AB11:{n:'Cultivated margins',col:'#8a4513',u:G+'cultivated-areas-for-arable-plants-ab11',j:[['sp','do','Cultivate margins (spring)','02-01','04-30','Work the whole width to a fine surface. It needs doing once a year, spring or autumn.'],['kp','k','Leave cultivated margins alone','05-01','08-31','No cultivating before 31 August. Topping at about 30 cm is allowed to stop wild oats and creeping thistle seeding.'],['au','do','Cultivate margins (autumn)','09-01','11-30','Only the ones not done in spring. Work the whole width to a fine surface.']],no:'No fertiliser, manure or lime. No spraying except spot treating or weed wiping.'},
+AB9:{n:'Winter bird food',col:'#d9a900',u:G+'winter-bird-food-ab9',j:[['kp','k','Leave bird food standing','06-16','02-14','Keep every plot until 15 February.'],['so','do','Sow bird food','02-15','06-15','Best from mid March to early June. Drill 1.5 to 2.5 cm deep. At least 6 seed-bearing crops in the mix. Leave two-year mixes that are going into their second winter.']],no:'Re-sow any plot that fails. Plots are 0.4 to 5 ha and at least 6 m wide.'},
+AB12:{n:'Bird feeding',col:'#5b5b5b',u:G+'supplementary-winter-feeding-for-farmland-birds-ab12',j:[['fd','do','Feed the birds, every week','12-01','04-30','About 25 kg a week at each feeding station, with two stations for every tonne in the agreement.']],no:'No tailings. No more than 70% cereals in the mix, and not maize.'},
+AB8:{n:'Flower-rich margins and plots',col:'#7b3fa0',u:G+'flower-rich-margins-and-plots-ab8',j:[['sp','do','Spring cut on flower margins, if needed','03-01','03-31','Only where grass is getting on top of the flowers. Finish before April.'],['kp','k','Leave flower margins alone','04-01','08-14','No cutting while they flower.'],['ct','do','Main cut on flower margins','08-15','10-31','Cut 90% down to 10 to 20 cm and leave 10% uncut. Remove or shred the cuttings.']],no:'Always remove or shred the cuttings.'},
+AB1:{n:'Nectar flower mix',col:'#c62828',u:G+'nectar-flower-mix-ab1',j:[['wc','do','Cut all of the nectar mix','09-15','03-30','Cut 100% once in this window. Remove or shred the cuttings.'],['hf','do','Cut half of the nectar mix','05-15','06-15','Cut 50%, and not the same half as last year. Remove or shred the cuttings.'],['kp','k','Leave nectar mix alone','06-16','09-14','No cutting.']],no:'No grazing from 15 March to 31 August.'},
+AB5:{n:'Lapwing and stone curlew plots',col:'#37474f',u:G+'nesting-plots-for-lapwing-and-stone-curlew-ab5',j:[['mk','do','Make the nesting plots','02-01','03-20','Bare, cultivated plots must be in place by 20 March.'],['ck','do','Check nesting plots for regrowth','04-20','04-30','If more than 70% has greened up by 30 April, make it bare again. Check for nests first.'],['kp','k','Keep off nesting plots','03-21','07-31','Only cross on tramlines with machinery switched off, after checking for nests.']],no:'Each plot must be 1 to 5 ha.'},
+SW1:{n:'Grass buffer strips',col:'#1f4fbf',u:G+'4m-to-6m-buffer-strip-on-cultivated-land-sw1',j:[['ct','do','Cut the crop side of buffer strips','07-16','10-31','Cut only the 1 to 3 m next to the crop, after 15 July. The rules give no end date, so 31/10 is our target.']],no:'Do not drive on it, or use it for turning or access. No fertiliser. Spot spraying only.'},
+SW3:{n:'In-field grass strips',col:'#00807a',u:G+'in-field-grass-strips-sw3',j:[['ct','do','Cut in-field grass strips','07-16','10-31','Cut the whole strip, after 15 July. The rules give no end date, so 31/10 is our target.']],no:'No stock. Do not drive on it. No fertiliser. Spot spraying only.'},
+SW7:{n:'Arable put back to grass',col:'#7cb342',u:G+'arable-reversion-to-grassland-with-low-fertiliser-input-sw7',j:[['ct','do','Cut and clear reversion grass','08-01','09-30','Late summer, after nesting. The rules give no exact dates. Aim for 5 to 15 cm of grass in November.'],['st','k','Keep stock off reversion grass','10-01','03-15','No livestock over winter.']],no:'No manure or fertiliser from 15 August to 1 February.'},
+WT2:{n:'Pond and ditch buffers',col:'#3aa0d8',u:G+'buffering-in-field-ponds-and-ditches-on-arable-land-wt2',j:[['kp','k','No cutting round ponds and ditches','03-01','08-31','Leave the whole buffer uncut.'],['sc','do','Scrub cut round ponds, if needed','09-01','02-28','Only to stop scrub taking over. Keep the south side open.']],no:'10 to 20 m wide. No fertiliser. Spot spraying only.'},
+BE3:{n:'Hedges',col:'#33691e',u:G+'management-of-hedgerows-be3',j:[['ct','do','Hedge cutting','09-01','02-28','Cut no more than a third of the hedges in a year. If you wait until January or February you can cut up to half.'],['kp','k','No hedge cutting','03-01','08-31','Nesting season.']],no:'Keep hedges at least 2 m tall and 1.5 m wide.'},
+CC:{n:'Winter cover crop',col:'#2e7d32',u:G+'winter-cover-crops-sw6',j:[['ds','do','Destroy cover crops','01-25','02-28','Never more than 6 weeks before the spring crop goes in.'],['so','do','Sow winter cover crops','08-01','09-15','Get it in as soon after harvest as possible.']],no:'No fertiliser or manure on the cover crop.'},
+CAHL2:{n:'Winter bird food (SFI)',col:'#d9a900',u:H+'cahl2-winter-bird-food-on-arable-and-horticultural-land',j:[['kp','k','Leave SFI bird food standing','07-01','02-28','Keep it until late winter, usually the end of February.'],['so','do','Sow SFI bird food','03-01','06-30','In time to flower the first summer, usually by the end of June.']],no:'Do not drive, turn or store anything on it.'},
+CAHL4:{n:'Grass buffer strip (SFI)',col:'#1f4fbf',u:H+'cahl4-4m-to-12m-grass-buffer-strip-on-arable-and-horticultural-land',j:[['ct','do','Cut part of SFI buffer strips','08-01','09-30','Cut part of the width in late summer, after nesting. The rules give no exact dates.']],no:'Do not drive, turn or store anything on it. No fertiliser. Spot spraying only.'},
+AB15:{n:'Two-year legume fallow',col:'#9e9d24',u:G+'two-year-sown-legume-fallow-ab15',j:[['bg','do','Black-grass cut on legume fallow','03-01','03-31','Second year only, once, if there is black-grass. We do not have the year each field was sown.'],['bk','do','Legume fallow can go back to crop','08-15','09-30','Only in the second year after sowing.']],no:'No grazing or taking forage.'},
+SAM2:{n:'Winter cover crop (Euston SFI)',col:'#2e7d32',u:H+'csam2-multi-species-winter-cover-crop',j:[['kp','k','Leave Euston SFI cover crops in','12-01','02-28','Keep the cover until late February. The exception is an early spring crop: then it can go up to 6 weeks before that crop is sown, never earlier.'],['ds','do','Destroy Euston SFI cover crops','03-01','04-30','No more than 6 weeks before the next crop. Your own targets are two weeks before potato planting, and the last week of March for maize. 30/04 is our target, not a rule.']],no:'No fertiliser or manure spread on it. At least two species from two plant families.'},
+AB3:{n:'Beetle bank',col:'#827717',u:G+'beetle-banks-ab3',j:[['kp','k','No cutting beetle banks','03-01','07-31','Leave them for nesting insects.'],['ct','do','Cut beetle banks, if needed','08-01','10-31','Only to control scrub or thistles, after 1 August. The rules give no end date, so 31/10 is our target.']],no:'3 to 5 m wide and at least 0.4 m high. No fertiliser or lime. Spot spraying only.'},
+AB4:{n:'Skylark plots',col:'#6d4c41',u:G+'skylark-plots-ab4',j:[['mk','do','Make skylark plots','10-01','12-31','Lift the drill, or spray off plots by 31 December. Two plots a hectare, each at least 3 m wide and 16 square metres, away from tramlines and edges.'],['kp','k','Leave skylark plots','01-01','07-31','Keep them until the crop is harvested. No mechanical weeding.']],no:'Winter cereal fields over 5 ha only.'},
+IPM2:{n:'Flower-rich block (SFI)',col:'#7b3fa0',u:H+'cipm2-flower-rich-grass-margins-blocks-or-in-field-strips',j:[['kp','k','Leave SFI flower blocks alone','04-01','08-14','Let them flower.'],['ct','do','Main cut on SFI flower blocks','08-15','10-31','Take the summer growth off and leave about 10% uncut. These dates are GOV.UK advice, not a strict rule.']],no:'Do not drive, turn or store anything on it. No fertiliser. Spot spraying only.'},
+CAHL3:{n:'Field corner (SFI)',col:'#00695c',u:H+'cahl3-grassy-field-corners-or-blocks',no:'No cutting once established, except patches of weeds, rush, nettles or bracken. Do not drive, turn or store anything on it. No fertiliser, manure or lime.'},
+WBD3:{n:'In-field grass strip (SFI)',col:'#00807a',u:H+'wbd3-in-field-grass-strips',j:[['ct','do','Cut SFI in-field grass strips','08-01','09-30','Cut the whole strip in late summer, after nesting. The rules give no exact dates.']],no:'No stock and no driving on it. No fertiliser or manure. Spot spraying only.'},
+AHL4:{n:'Buffer strip (SFI 2023)',col:'#1f4fbf',u:H+'cahl4-4m-to-12m-grass-buffer-strip-on-arable-and-horticultural-land',j:[['ct','do','Cut part of the 2023 SFI buffer strip','08-01','09-30','Cut part of the width in late summer, after nesting. Dates are from the newer version of this action (CAHL4).']],no:'Do not drive, turn or store anything on it. No fertiliser. Spot spraying only.'},
+GS2:{n:'Low-input grass',col:'#aed581',u:G+'permanent-grassland-with-very-low-inputs-outside-sdas-gs2',j:[['kp','k','No machinery on low-input grass','03-15','06-30','No cutting, hay, silage, rolling or harrowing. Rushes must wait until August.'],['tp','do','Top low-input grass, if needed','08-01','09-30','Top no more than half the area in a year.']],no:'No ploughing or reseeding. Manure up to 12 t/ha. Fertiliser up to 9 kg nitrogen, 23 kg phosphate and 83 kg potash per ha.'},
+GS1:{n:'Grass corner',col:'#aed581'},GRASS:{n:'Scheme grassland',col:'#aed581'},WBM:{n:'Wild bird mix, no code',col:'#d9a900'},GM:{n:'Grass margin, no code',col:'#8d9699'},GAME:{n:'Game cover',col:'#174d2b'}};
+const TABS=[['jobs','Jobs'],['fields','Fields'],['map','Map'],['plan','Driver plan'],['guide','Guide']];
+const ES=['All','Euston','Wretham','Chandler','Edwardstone','Pickenham','Manor Farm','Blakeney'];
+const RL='https://fieldplan-relay.matt-6c6.workers.dev/rec-ticks',user=(()=>{try{return JSON.parse(localStorage.getItem('fp_user'))}catch{return null}})();
+let S={est:'All',tab:'jobs',wk:0,q:'',code:'',mEst:'',sel:'',plan:null},A=[],F=[],done={},over={},plans={},vb=null;
+const D=864e5,mid=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),today=mid(new Date()),add=(d,n)=>mid(new Date(d.getTime()+n*D));
+const fm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),fmy=d=>fm(d)+'/'+d.getFullYear();
+const iso=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d,12)},md=(y,s)=>iso(y+'-'+s);
+const cd=a=>over[a.id]?.c||a.c,op=c=>O[c]||{n:c,col:'#888'},ha=x=>(+x).toFixed(2)+' ha';
+const areas=()=>A.filter(a=>S.est==='All'||a.e===S.est);
+const size=a=>[a.ha?ha(a.ha):'',a.w?(a.ap?'about ':'')+a.w+' m wide':'',a.m?(a.ap?'about ':'')+(a.m>=1000?(a.m/1000).toFixed(1)+' km':a.m+' m')+' long':''].filter(Boolean).join(', ');
+// every occurrence of every job window around a date
+function occ(from,to,list){const out=[];const codes={};list.forEach(a=>(codes[cd(a)]??=[]).push(a));
+ for(const c in codes)for(const [k,t,n,a,b,tx] of op(c).j||[])for(let y=from.getFullYear()-1;y<=to.getFullYear();y++){const s=md(y,a),e=md(b<a?y+1:y,b);if(e<from||s>to)continue;
+  const L=codes[c].filter(x=>!x.end||iso(x.end)>=s);if(L.length)out.push({key:c+'-'+k+'-'+y,c,t,n,s,e,tx,L})}
+ return out.sort((x,y)=>x.s-y.s)}
+const isDone=(o,a)=>!!done[o.key+'__'+a.id];
+// Ticks live in FieldPlan's shared tick store, with keys starting sch:. Plans stay on this device.
+function read(t){for(const m of[done,over])for(const k in m)delete m[k];for(const k in t){const p=k.split(':');if(p[0]!=='sch')continue;const at=fmy(new Date(t[k].at));if(p[1]==='done')done[p[2]]={at,by:t[k].name};else if(p[1]==='ok')(over[p[2]]??={}).ok=at;else if(p[1]==='code')(over[p[2]]??={}).c=p[3]}}
+const send=(key,on)=>fetch(RL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emp:user.emp,key,on})}).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;return j});
+async function save(col,id,v){const old=over[id];if(col==='plans'){if(v)plans[id]=v;else delete plans[id];try{localStorage.setItem('fp_scheme_plans',JSON.stringify(plans))}catch{}return}
+ const m={done,over}[col];if(v)m[id]={...v,by:user.name};else delete m[id];
+ try{if(col==='done')await send('sch:done:'+id,!!v);else{if(old?.c&&old.c!==v?.c)await send('sch:code:'+id+':'+old.c,false);if(v?.c&&v.c!==old?.c)await send('sch:code:'+id+':'+v.c,true);if(v?.ok&&!old?.ok)await send('sch:ok:'+id,true)}$('#sync').textContent=''}
+ catch{if(old||col==='over'){if(old)over[id]=old;else delete over[id]}else if(v)delete done[id];else load();draw(1);$('#sync').textContent='That change did not save. Check your signal, then try again.'}}
+const load=()=>fetch(RL+'?emp='+user.emp).then(r=>r.json()).then(j=>{if(!j.ok)throw 0;read(j.data?.t||{});$('#sync').textContent='';const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)&&f.type!=='checkbox'))draw(1)}).catch(()=>{$('#sync').textContent='Saved ticks could not be loaded. Check your signal, then reload.'});
+const tot=L=>{const h=L.reduce((s,a)=>s+(a.ha||0),0),m=L.reduce((s,a)=>s+(a.m||0),0),strip=L.every(a=>a.w<=12);return (L[0].ha?ha(h):'')+(strip&&m?', '+(m/1000).toFixed(1)+' km':'')};
+function jobCard(o,ws,we){const by={};o.L.forEach(a=>(by[a.e]??=[]).push(a));const dn=o.L.filter(a=>isDone(o,a)).length;
+ const left=Math.round((o.e-(ws>today?ws:today))/D)+1,w=o.t==='k'?`Leave until ${fmy(o.e)}`:o.s>we?`Opens ${fmy(o.s)}`:o.s>=ws?`Can start ${fmy(o.s)}, finish by ${fmy(o.e)}`:left<=21?`Finish by ${fmy(o.e)}, last ${left} days`:`Open until ${fmy(o.e)}`;
+ return `<article class="job ${o.t==='k'?'keep':''}"><h3><i class="sw" style="background:${op(o.c).col}"></i>${o.n}</h3><p class="when">${w}</p><p>${o.tx}</p>
+ ${Object.entries(by).map(([e,L])=>`<p><b>${e}</b>: ${L[0].ha?L.length+(L.length>1?' areas, ':' area, ')+tot(L):esc(L[0].n)}${L.every(a=>a.w===6)?', 6 m wide':''}</p>`).join('')}
+ ${o.t==='do'?`<p class="soft sm">${dn} of ${o.L.length} done</p><div class="row"><button class="go" data-plan="${o.key}">Make a driver plan</button></div>`:''}</article>`}
+function vJobs(){const mon=add(today,-((today.getDay()+6)%7)+7*S.wk),sun=add(mon,6),L=areas(),all=occ(mon,add(sun,56),L),now=all.filter(o=>o.s<=sun);
+ const st=now.filter(o=>o.t==='do'&&o.s>=mon),opn=now.filter(o=>o.t==='do'&&o.s<mon).sort((a,b)=>a.e-b.e),kp=now.filter(o=>o.t==='k'),up=all.filter(o=>o.s>sun&&o.t==='do');
+ const y=mon.getFullYear(),yd=d=>Math.max(0,Math.min(100,(d-md(y,'01-01'))/(md(y,'12-31')-md(y,'01-01'))*100)),cs=[...new Set(L.map(cd))].filter(c=>O[c]?.j).sort((a,b)=>Object.keys(O).indexOf(a)-Object.keys(O).indexOf(b));
+ const strip=cs.map(c=>`<span>${op(c).n}</span><div class="bar">${op(c).j.flatMap(j=>[y-1,y].map(Y=>[md(Y,j[3]),md(j[4]<j[3]?Y+1:Y,j[4]),j[1]])).filter(([s,e])=>e>=md(y,'01-01')&&s<=md(y,'12-31')).map(([s,e,t])=>`<i class="${t==='k'?'k':''}" style="left:${yd(s)}%;width:${Math.max(.8,yd(e)-yd(s))}%"></i>`).join('')}<b style="left:${yd(mon<md(y,'01-01')?md(y,'01-01'):S.wk?mon:today)}%"></b></div>`).join('');
+ const sec=(t,x,none)=>x.length?`<h2>${t}</h2><div class="grid">${x.map(o=>jobCard(o,mon,sun)).join('')}</div>`:none?`<h2>${t}</h2><p>${none}</p>`:'';
+ return `<div class="row" style="justify-content:space-between;margin-top:20px"><h2 style="margin:0">${S.wk===0?'This week':S.wk===1?'Next week':'Week of'} ${fm(mon)} to ${fm(sun)}</h2><div class="row"><button data-wk="-1">Earlier</button>${S.wk?'<button data-wk="0">This week</button>':''}<button class="go" data-wk="1">${S.wk?'Later':'Next week'}</button></div></div>
+ ${sec('Can start this week',st,'Nothing new opens this week.')}${sec('Already open',opn)}${sec('Leave alone',kp)}${sec('Opening in the 8 weeks after',up)}
+ <h2>The year at a glance, ${y}</h2><p class="sm">Solid means the job can be done. Stripes mean leave it alone.</p><div class="yr"><span></span><div class="mons">${[...'JFMAMJJASOND'].map(m=>`<span>${m}</span>`).join('')}</div>${strip}</div>
+ <div class="row" style="margin-top:14px"><button data-ics>Add these dates to my calendar</button></div>`}
+function status(a){const x=occ(today,add(today,365),[a]);if(!x.length)return op(cd(a)).j?'Agreement will have ended':op(cd(a)).no||'No dates: go by the agreement';const n=x.filter(o=>o.s<=today);const k=n.find(o=>o.t==='k'),d=n.find(o=>o.t==='do'),nx=x.find(o=>o.t==='do'&&o.s>today);return (d?d.n+', open until '+fmy(d.e):k?k.n+' until '+fmy(k.e):'Nothing to do now')+(nx?'. Next: '+nx.n[0].toLowerCase()+nx.n.slice(1)+' from '+fmy(nx.s):'')}
+function areaRow(a){const o=op(cd(a)),un=/^(GM|WBM)$/.test(a.c),ck=over[a.id]?.ok;
+ return `<div class="ar"><i class="sw" style="background:${o.col};margin-top:4px"></i><div><b>${o.n}</b> <span class="soft">${/^(GM|WBM|GAME|CC|GRASS)$/.test(cd(a))?'':cd(a)}</span><br>${size(a)||esc(a.n)}${a.ha&&a.n?'. '+esc(a.n):''}<br><span class="sm">${status(a)}</span><br><span class="sm soft">${esc(a.s)}${a.end?', ends '+fmy(iso(a.end)):', end date not found'}. From: ${esc(a.src)}</span>
+ ${a.fl?`<div class="flag">${ck?'Checked: ':''}${esc(a.fl)} ${ck||un?'':`<button class="sm" data-ok="${a.id}">Mark checked</button>`}</div>`:''}${un?`<label class="sm">What is it really? <select id="c-${a.id}" data-code="${a.id}"><option value="">Not known yet</option>${['AB11','SW1','AB8','AB9','AB1','SW3','WT2','GAME'].map(c=>`<option value="${c}" ${over[a.id]?.c===c?'selected':''}>${op(c).n} (${c})</option>`).join('')}</select></label>`:''}
+ ${a.ll?`<a href="https://www.google.com/maps/search/?api=1&query=${a.ll.join(',')}" target="_blank" rel="noopener">Directions</a>`:''}</div></div>`}
+function vFields(){const by={};areas().filter(a=>a.ha).forEach(a=>(by[a.e+'|'+a.f]??=[]).push(a));const q=S.q.toLowerCase(),K=Object.keys(by).filter(k=>(k+by[k].map(a=>cd(a)+op(cd(a)).n).join()).toLowerCase().includes(q)).sort();
+ return `<h2>What’s on it</h2><input id="q" type="search" placeholder="Field, or a code such as AB11" aria-label="Search fields" value="${esc(S.q)}"><p class="soft sm">${K.length} field${K.length===1?'':'s'}</p>${K.slice(0,S.more?999:60).map(k=>{const L=by[k],[e,f]=k.split('|'),fl=L.some(a=>a.fl&&!over[a.id]);return `<details ${S.sel===k||K.length===1?'open':''}><summary><span><b>${esc(f)}</b> <span class="soft">${e}</span><br><span class="sm">${L[0].cr?'2027 crop: '+esc(L[0].cr):''}${fl?(L[0].cr?'. ':'')+'Needs a check':''}</span></span><span class="row" style="flex:none;gap:3px">${[...new Set(L.map(cd))].map(c=>`<i class="sw" title="${op(c).n}" style="background:${op(c).col}"></i>`).join('')}</span></summary>${L.map(areaRow).join('')}</details>`}).join('')}${K.length>60&&!S.more?'<p><button data-more>Show all fields</button></p>':''}`}
+const pth=p=>p.map(r=>{let s='';for(let i=0;i<r.length;i+=2)s+=(i?'L':'M')+r[i]+' '+-r[i+1];return s+'Z'}).join('');
+const box=L=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;L.forEach(x=>x.p.forEach(r=>{for(let i=0;i<r.length;i+=2){a=Math.min(a,r[i]);c=Math.max(c,r[i]);b=Math.min(b,-r[i+1]);d=Math.max(d,-r[i+1])}}));const m=Math.max(c-a,d-b)*.04+30;return[a-m,b-m,c-a+2*m,d-b+2*m]};
+const mid1=p=>{const r=p[0];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1]}return[x/(r.length/2),-y/(r.length/2)]};
+function mapSVG(e,L,nums){const fs=F.filter(f=>f.e===e||(e==='Manor Farm'&&f.e==='Wretham')),v=L.length?box(nums||S.zoom?L:[...L,...(e==='Manor Farm'?[]:fs)]):box(fs);
+ return `<svg viewBox="${(vb||v).map(Math.round).join(' ')}" data-v="${v.map(Math.round).join(' ')}" role="img" aria-label="Map of ${e}">${fs.map(f=>`<path class="fd" d="${pth(f.p)}"><title>${esc(f.n)}</title></path>`).join('')}${L.map(a=>`<path data-a="${a.id}" fill="${op(cd(a)).col}" stroke="${op(cd(a)).col}" stroke-width="2.5" fill-rule="evenodd" d="${pth(a.p)}"><title>${esc(a.f)}: ${op(cd(a)).n}, ${size(a)}</title></path>`).join('')}${nums?L.map(a=>{const[x,y]=mid1(a.p),r=v[2]/38;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#13242e" stroke-width="${r/9}"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-size="${r*1.1}" font-weight="700" fill="#13242e">${nums[a.id]}</text>`}).join(''):''}</svg>`}
+function vMap(){const e=S.est==='All'?(S.mEst||'Euston'):S.est,L=A.filter(a=>a.e===e&&a.p),cs=[...new Set(L.map(cd))],a=A.find(a=>a.id===S.sel);
+ return `<h2>${e} map</h2>${S.est==='All'?`<select id="mest" aria-label="Estate on the map">${ES.slice(1,-1).map(x=>`<option ${x===e?'selected':''}>${x}</option>`).join('')}</select>`:''}<div id="codes"><button aria-pressed="${!S.code}" data-c="">Everything</button>${cs.map(c=>`<button aria-pressed="${S.code===c}" data-c="${c}"><i class="sw" style="background:${op(c).col}"></i>${op(c).n}</button>`).join('')}</div>
+ ${L.length?`<div class="map">${mapSVG(e,L.filter(a=>!S.code||cd(a)===S.code))}<div class="zm"><button data-z=".6" aria-label="Zoom in">+</button><button data-z="1.6" aria-label="Zoom out">−</button><button data-z="0">All</button></div></div>`:'<p>No mapped areas for this estate yet.</p>'}
+ <div id="pick">${a?`<h3 style="margin-top:14px">${esc(a.f)}</h3>${areaRow(a)}`:'<p class="soft">Tap a coloured area to see what it is. Drag to move, pinch or use the buttons to zoom.</p>'}</div>
+ <p class="sm soft">${A.filter(a=>a.e===e&&a.ha&&!a.p&&!/^(CC|SAM2)$/.test(cd(a))).length} areas have no shape to draw. They are in the Fields list. Cover crops are whole fields and are not drawn.</p>`}
+const jobs=()=>occ(add(today,-40),add(today,330),A).filter(o=>o.t==='do');
+function setPlan(key){const o=jobs().find(o=>o.key===key);if(!o)return;const L=o.L.filter(a=>S.est==='All'||a.e===S.est);S.plan={id:'p'+Date.now().toString(36),key,job:o.n,from:o.s.getTime()>today?fmy(o.s):fmy(today),by:fmy(o.e),driver:'',kit:'',notes:'',ids:L.filter(a=>!isDone(o,a)).map(a=>a.id)}}
+// visit order: nearest next, one estate at a time
+function route(ids){const L=ids.map(i=>A.find(a=>a.id===i)).filter(Boolean),out=[];ES.forEach(e=>{const P=L.filter(a=>a.e===e&&a.p);let c=P.sort((a,b)=>mid1(a.p)[0]-mid1(b.p)[0])[0];const left=new Set(P);while(c){out.push(c);left.delete(c);const m=mid1(c.p);let b=null,bd=1e18;left.forEach(x=>{const q=mid1(x.p),d=(q[0]-m[0])**2+(q[1]-m[1])**2;if(d<bd){bd=d;b=x}});c=b}out.push(...L.filter(a=>a.e===e&&!a.p))});return out}
+function vPlan(){const J=jobs(),p=S.plan;let h=`<h2>Driver plan</h2><label class="f">Job<select id="pj"><option value="">Pick a job</option>${J.map(o=>`<option value="${o.key}" ${p?.key===o.key?'selected':''}>${o.n}, ${fm(o.s)} to ${fmy(o.e)}</option>`).join('')}</select></label>`;
+ if(p){const o=J.find(x=>x.key===p.key),pool=o?o.L.filter(a=>S.est==='All'||a.e===S.est||p.ids.includes(a.id)):p.ids.map(i=>A.find(a=>a.id===i)).filter(Boolean),R=route(p.ids),nums={};R.forEach((a,i)=>nums[a.id]=i+1);const oo=op(p.key.split('-')[0]);
+ h+=`<div class="two"><div><label class="f">Driver<input id="p-driver" value="${esc(p.driver)}"></label><label class="f">Tractor and kit<input id="p-kit" value="${esc(p.kit)}"></label><label class="f">Start<input id="p-from" value="${esc(p.from)}"></label><label class="f">Notes for the driver<textarea id="p-notes" rows="3">${esc(p.notes)}</textarea></label>
+ <div class="flag"><b>${esc(p.job)}</b>, finish by ${esc(p.by)}. ${o?o.tx:''} ${oo.no||''}</div><div class="row"><button class="go" id="pdf">Download PDF</button><button id="copy">Copy as text</button><button id="psave">Save plan</button></div><p id="pmsg" class="sm" role="status"></p></div>
+ <div>${[...new Set(R.filter(a=>a.p).map(a=>a.e))].map(e=>{vb=null;return `<p><b>${e}</b></p><div class="map" style="height:300px;touch-action:auto">${mapSVG(e,R.filter(a=>a.e===e&&a.p),nums)}</div>`}).join('')||'<p class="soft">Tick some areas to see them here.</p>'}</div></div>
+ <h2>Areas</h2><div class="row"><button data-all="1">Tick all</button><button data-all="">Clear</button><span>${R.length} picked${R[0]?.ha?', '+tot(R):''}</span></div>${pool.sort((a,b)=>(nums[a.id]||999)-(nums[b.id]||999)).map(a=>`<label class="tick"><input type="checkbox" id="t-${a.id}" data-t="${a.id}" ${p.ids.includes(a.id)?'checked':''}><span><b>${nums[a.id]?nums[a.id]+'. ':''}${esc(a.f)}</b> <span class="soft">${a.e}</span><br><span class="sm">${size(a)||esc(a.n)}${a.cr?'. Crop: '+esc(a.cr):''}</span></span>${o?`<button type="button" class="sm" data-d="${o.key}__${a.id}">${isDone(o,a)?'Done '+esc(done[o.key+'__'+a.id].at)+' '+esc((done[o.key+'__'+a.id].by||'').split(' ')[0]):'Mark done'}</button>`:''}</label>`).join('')}`}
+ const P=Object.entries(plans).sort((a,b)=>b[0]>a[0]?1:-1);h+=`<h2>Saved plans</h2><p class="sm soft">Plans stay on this phone or computer. Send the PDF to the driver. Ticks are shared with everyone.</p>${P.length?P.map(([i,x])=>{const n=(x.ids||[]).filter(a=>done[x.key+'__'+a]).length;return `<div class="job"><h3>${esc(x.job)}</h3><p>${esc(x.driver||'No driver yet')}, start ${esc(x.from)}. ${n} of ${(x.ids||[]).length} done.</p><div class="row"><button data-open="${esc(i)}">Open</button><button data-del="${esc(i)}">Delete</button></div></div>`}).join(''):'<p class="soft">None saved yet.</p>'}`;return h}
+function vGuide(){const cs=[...new Set(A.map(a=>a.c))].filter(c=>O[c]);return `<h2>What each option means</h2>${cs.map(c=>`<details><summary><span class="row"><i class="sw" style="background:${op(c).col}"></i><b>${op(c).n}</b> <span class="soft">${c}</span></span></summary>${(op(c).j||[]).map(j=>`<p><b>${j[2]}</b>, ${j[3].split('-').reverse().join('/')} to ${j[4].split('-').reverse().join('/')}. ${j[5]}</p>`).join('')||(op(c).no?'':'<p>No dates. Go by the agreement.</p>')}${op(c).no?`<p>${op(c).no}</p>`:''}${op(c).u?`<p><a href="${op(c).u}" target="_blank" rel="noopener">Rules on GOV.UK</a></p>`:''}</details>`).join('')}
+ <p class="sm">Checked on GOV.UK on 25/12/2026. Some pages there may be newer than your agreements, so your signed agreement wins if it says something different.</p>`}
+function draw(keep){const y=scrollY;$('#est').innerHTML=ES.map(e=>`<button aria-pressed="${S.est===e}" data-e="${e}">${e==='All'?'All estates':e}</button>`).join('');$('#tabs').innerHTML=TABS.map(([i,n])=>`<button role="tab" aria-selected="${S.tab===i}" data-tab="${i}">${n}</button>`).join('');
+ if(!A.length)return;if(!keep)vb=null;$('#main').innerHTML={jobs:vJobs,fields:vFields,map:vMap,plan:vPlan,guide:vGuide}[S.tab]();if(keep)scrollTo(0,y)}
+const text=()=>{const p=S.plan,R=route(p.ids),o=jobs().find(x=>x.key===p.key);return [p.job.toUpperCase(),`Driver: ${p.driver||'-'}   Kit: ${p.kit||'-'}`,`Start ${p.from}, finish by ${p.by}`,o?.tx||'',op(p.key.split('-')[0]).no||'',p.notes,'',...R.map((a,i)=>`${i+1}. ${a.f} (${a.e}): ${size(a)||a.n}${a.ll?'\n   https://maps.google.com/?q='+a.ll.join(','):''}`)].filter((x,i)=>x||i===6).join('\n')};
+const lib=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function pdf(){const p=S.plan,R=route(p.ids),o=jobs().find(x=>x.key===p.key),oo=op(p.key.split('-')[0]),d=new jspdf.jsPDF({unit:'mm',format:'a4'});const cl=s=>String(s||'').replace(/’/g,"'");
+ const head=t=>{d.setFont('helvetica','bold').setFontSize(18).setTextColor(19,36,46).text(cl(t),12,16)};let n=0;
+ [...new Set(R.map(a=>a.e))].forEach((e,pi)=>{if(pi)d.addPage();const L=R.filter(a=>a.e===e),M=L.filter(a=>a.p);head(p.job+' - '+e);d.setFont('helvetica','normal').setFontSize(11);let y=23;
+  [`Driver: ${p.driver||'____________'}    Kit: ${p.kit||'____________'}    Start: ${p.from}    Finish by: ${p.by}`,(o?.tx||'')+' '+(oo.no||''),p.notes].filter(Boolean).forEach(t=>{const l=d.splitTextToSize(cl(t),186);d.text(l,12,y);y+=l.length*5+1});
+  if(M.length){const v=box(M),W=186,Hh=118,k=Math.min(W/v[2],Hh/v[3]),x0=12+(W-v[2]*k)/2,y0=y+(Hh-v[3]*k)/2,X=x=>x0+(x-v[0])*k,Y=z=>y0+(-z-v[1])*k,inb=(x,z)=>x>v[0]&&x<v[0]+v[2]&&-z>v[1]&&-z<v[1]+v[3];
+   const ring=(r,st)=>{const pts=[];for(let i=2;i<r.length;i+=2)pts.push([(r[i]-r[i-2])*k,-(r[i+1]-r[i-1])*k]);if(pts.length)d.lines(pts,X(r[0]),Y(r[1]),[1,1],st,true)};
+   d.setLineWidth(.15).setDrawColor(150);F.filter(f=>f.e===e||(e==='Manor Farm'&&f.e==='Wretham')).forEach(f=>f.p.forEach(r=>{let ok=true;for(let i=0;i<r.length;i+=2)if(!inb(r[i],r[i+1]))ok=false;if(ok)ring(r,'S')}));
+   const c=rgb(oo.col);d.setDrawColor(...c).setFillColor(...c).setLineWidth(.9);M.forEach(a=>a.p.forEach(r=>ring(r,a.p.length===1?'FD':'S')));
+   d.setFontSize(8).setFont('helvetica','bold');M.forEach(a=>{const[mx,my]=mid1(a.p),x=X(mx),z=y0+(my-v[1])*k;d.setFillColor(255).setDrawColor(19,36,46).setLineWidth(.25).circle(x,z,2.6,'FD').text(String(R.indexOf(a)+1),x,z+1,{align:'center'})});y+=Hh+4;d.setDrawColor(150).rect(12,y-Hh-4,186,Hh)}
+  d.setFontSize(10);const th=()=>{d.setFont('helvetica','bold').text('No.',12,y).text('Field',22,y).text('Size',92,y).text('2027 crop',152,y).text('Done',188,y);d.setFont('helvetica','normal');y+=6};y+=4;th();
+  L.forEach(a=>{if(y>284){d.addPage();y=16;th()}n++;d.text(String(R.indexOf(a)+1),12,y);if(a.ll){d.setTextColor(11,79,108).textWithLink(cl(a.f),22,y,{url:'https://www.google.com/maps/search/?api=1&query='+a.ll.join(',')});d.setTextColor(19,36,46)}else d.text(cl(a.f),22,y);d.text(cl(size(a)||a.n).replace(/about /g,'~'),92,y).text(cl(a.cr).slice(0,17),152,y);d.setDrawColor(90).rect(189,y-3.6,4.5,4.5);y+=6.2})});
+ return d.output('blob')}
+function ics(){const L=areas(),J=occ(today,add(today,365),L),z=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`,es=s=>s.replace(/([,;\\])/g,'\\$1'),ev=(u,d,t,x)=>`BEGIN:VEVENT\r\nUID:${u}@estate-schemes\r\nDTSTAMP:${z(today)}T060000Z\r\nDTSTART;VALUE=DATE:${z(d)}\r\nDTEND;VALUE=DATE:${z(add(d,1))}\r\nSUMMARY:${es(t)}\r\nDESCRIPTION:${es(x)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${es(t)}\r\nTRIGGER:-P7D\r\nEND:VALARM\r\nEND:VEVENT`;
+ return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Estate schemes//EN\r\n'+J.filter(o=>o.t==='do').flatMap(o=>{const w=[...new Set(o.L.map(a=>a.e))].join(', ');return[o.s>=today?ev(o.key+'-s',o.s,'Can start: '+o.n+' ('+w+')',o.tx):'',ev(o.key+'-e',o.e,'Last day: '+o.n+' ('+w+')',o.tx)]}).filter(Boolean).join('\r\n')+'\r\nEND:VCALENDAR'}
+async function give(fn,data){try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'Downloaded.'}catch{return 'Could not download it here. Try a computer.'}}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-a]');if(!b)return;const d=b.dataset;
+ if(d.e){S.est=d.e;S.sel='';S.code='';draw()}else if(d.tab){S.tab=d.tab;draw();}
+ else if(d.wk!==undefined){S.wk=d.wk==='0'?0:S.wk+ +d.wk;draw(1)}else if(d.plan){setPlan(d.plan);S.tab='plan';draw();scrollTo(0,0)}
+ else if(d.more!==undefined){S.more=1;draw(1)}else if(d.ok){save('over',d.ok,{...over[d.ok],ok:fmy(today)});draw(1)}
+ else if(d.a&&S.tab==='map'&&!moved){S.sel=d.a;const a=A.find(a=>a.id===d.a);$('#pick').innerHTML=`<h3 style="margin-top:14px">${esc(a.f)}</h3>${areaRow(a)}`}
+ else if(d.c!==undefined){S.code=d.c;draw(1)}else if(d.z){const s=$('.map svg'),v=s.dataset.v.split(' ').map(Number);if(d.z==='0')vb=null;else{const c=vb||v,k=+d.z;vb=[c[0]+c[2]*(1-k)/2,c[1]+c[3]*(1-k)/2,c[2]*k,c[3]*k]}s.setAttribute('viewBox',(vb||v).join(' '))}
+ else if(d.d){ev.preventDefault();save('done',d.d,done[d.d]?null:{at:fmy(new Date())});draw(1)}
+ else if(d.all!==undefined){const o=jobs().find(o=>o.key===S.plan.key);S.plan.ids=d.all&&o?o.L.filter(a=>S.est==='All'||a.e===S.est).map(a=>a.id):[];draw(1)}
+ else if(d.open){S.plan={...plans[d.open],id:d.open,ids:[...plans[d.open].ids]};draw();scrollTo(0,0)}else if(d.del){if(b.textContent==='Delete'){b.textContent='Tap again to delete'}else{save('plans',d.del,null);draw(1)}}
+ else if(b.id==='psave'){save('plans',S.plan.id,{...S.plan});draw(1);$('#pmsg').textContent='Plan saved on this device.'}
+ else if(b.id==='copy'){try{await navigator.clipboard.writeText(text());$('#pmsg').textContent='Copied. Paste it into a message to the driver.'}catch{$('#pmsg').textContent='Copying was blocked. Use the PDF.'}}
+ else if(b.id==='pdf'){if(!S.plan.ids.length){$('#pmsg').textContent='Tick at least one area first.';return}$('#pmsg').textContent='Making the PDF…';let r;try{await lib();r=await give(('Driver plan '+S.plan.job+' '+S.plan.driver).replace(/[^A-Za-z0-9 ]/g,'').trim()+'.pdf',pdf())}catch(e){console.error(e);r='The PDF could not be made. Use Copy as text.'}if($('#pmsg'))$('#pmsg').textContent=r}
+ else if(d.ics!==undefined){b.textContent=await give('Estate scheme dates.ics',ics())}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;const p=t.selectionStart;draw(1);const q=$('#q');q.focus();q.setSelectionRange(p,p)}else if(/^p-/.test(t.id))S.plan[t.id.slice(2)]=t.value});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='pj'){if(t.value)setPlan(t.value);else S.plan=null;draw(1)}else if(t.id==='mest'){S.mEst=t.value;S.code='';S.sel='';draw(1)}else if(d.t){const i=S.plan.ids;t.checked?i.push(d.t):i.splice(i.indexOf(d.t),1);draw(1)}else if(d.code){save('over',d.code,t.value?{...over[d.code],c:t.value}:null);draw(1)}});
+// drag and pinch on the main map
+let P=new Map(),moved=false,base=null;const ms=e=>S.tab==='map'&&e.target.closest?.('.map svg');
+document.addEventListener('pointerdown',e=>{const s=ms(e);if(!s)return;moved=false;P.set(e.pointerId,[e.clientX,e.clientY]);vb??=s.dataset.v.split(' ').map(Number);base={v:[...vb],p:[...P.values()].map(x=>[...x])}});
+document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!base)return;P.set(e.pointerId,[e.clientX,e.clientY]);const s=$('.map svg');if(!s)return;const r=s.getBoundingClientRect(),q=[...P.values()],b=base,k=Math.max(b.v[2]/r.width,b.v[3]/r.height);let v=b.v;
+ if(q.length===1){const dx=q[0][0]-b.p[0][0],dy=q[0][1]-b.p[0][1];if(Math.hypot(dx,dy)>6)moved=true;v=[v[0]-dx*k,v[1]-dy*k,v[2],v[3]]}else if(b.p.length>1){moved=true;const D0=Math.hypot(b.p[0][0]-b.p[1][0],b.p[0][1]-b.p[1][1]),D1=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),z=D0/Math.max(D1,1);v=[v[0]+v[2]*(1-z)/2,v[1]+v[3]*(1-z)/2,v[2]*z,v[3]*z]}
+ vb=v;s.setAttribute('viewBox',v.join(' '))});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{P.delete(e.pointerId);base=P.size&&vb?{v:[...vb],p:[...P.values()].map(x=>[...x])}:null});
+document.addEventListener('wheel',e=>{const s=ms(e);if(!s)return;e.preventDefault();vb??=s.dataset.v.split(' ').map(Number);const k=e.deltaY>0?1.2:.83;vb=[vb[0]+vb[2]*(1-k)/2,vb[1]+vb[3]*(1-k)/2,vb[2]*k,vb[3]*k];s.setAttribute('viewBox',vb.join(' '))},{passive:false});
+const start=async()=>{if(!user?.emp){$('#main').innerHTML='<p>Sign in to FieldPlan first, then come back to Schemes.</p><p><a href="FieldPlan.html" target="_top">Open FieldPlan</a></p>';return}
+ try{plans=JSON.parse(localStorage.getItem('fp_scheme_plans'))||{}}catch{}
+ draw();try{[A,F]=await Promise.all(['schemes_areas.json','schemes_fields.json'].map(u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()})));draw()}catch{$('#main').innerHTML='<p>The field list did not load. Reload the page to try again.</p>';return}
+ load();setInterval(()=>{if(!document.hidden)load()},300000)};
+start();
+}
+</script>
+</body>
+</html>

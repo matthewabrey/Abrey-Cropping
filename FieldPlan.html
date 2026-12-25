@@ -169,6 +169,7 @@ tr:hover td{background:var(--c1)}
   <button class="nb" onclick="go('gr')">Greening/Cover</button>
   <button class="nb" onclick="go('om')">Omnia</button>
   <button class="nb" onclick="go('fm')">🌍 Field Map</button>
+  <button class="nb" onclick="go('sc')">Schemes</button>
   <button class="nb" id="saveBtnNav" onclick="saveToGitHub()" style="margin-left: auto; background: rgb(230, 126, 34); color: rgb(255, 255, 255); border-color: rgb(230, 126, 34);" title="Saving live to GitHub">↻ Saving...</button>
 </div>
 <span id="user-badge" style="margin-left:auto;font-size:11px;color:#cfe8d6;padding:0 10px;white-space:nowrap">👤 Susan Horner <span style="opacity:.6;font-size:9px">(admin)</span> <span onclick="fpLogout()" style="cursor:pointer;text-decoration:underline;opacity:.7;margin-left:6px">log out</span></span></nav>
@@ -198,6 +199,7 @@ tr:hover td{background:var(--c1)}
   <div id="om" style="overflow: auto; flex: 1 1 0%; min-height: 0px; display: none; padding: 14px;"><div style="display:flex;gap:4px;margin-bottom:0"><button onclick="window._omSub='rec';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--c2);font-weight:400;color:#555;cursor:pointer">Rec Situation</button><button onclick="window._omSub='spray';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--c2);font-weight:400;color:#555;cursor:pointer">Sprayer Utilization</button><button onclick="window._omSub='stock';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--c2);font-weight:400;color:#555;cursor:pointer">Stock</button><button onclick="window._omSub='in';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--c2);font-weight:400;color:#555;cursor:pointer">Stock In</button><button onclick="window._omSub='used';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--c2);font-weight:400;color:#555;cursor:pointer">Stock Used</button><button onclick="window._omSub='match';rOm()" style="font-size:12.5px;padding:6px 18px;border-radius:7px 7px 0 0;border:1px solid var(--bd);border-bottom:2px solid #1a5c2e;background:#fff;font-weight:700;color:#1a5c2e;cursor:pointer">Field Matching</button></div><div id="om-body" style="border-top:2px solid #1a5c2e;padding-top:12px"><div style="max-width:900px"><h2 style="font-size:16px;font-weight:normal;color:var(--g1);margin-bottom:2px">Field Matching</h2><div style="font-size:11.5px;color:var(--tx3);margin-bottom:10px">0 fields not yet linked to Omnia (679 linked). Decisions apply straight away — press <strong>Save</strong> when done so everyone gets them.</div><div style="font-size:11.5px;background:#fff3e0;border:1px solid #e67e22;border-radius:6px;padding:7px 12px;margin-bottom:10px;color:#8a4500"><strong>83 decisions not yet saved</strong> — kept safe in this browser, but press Save decisions to publish for everyone.</div><div style="margin-bottom:10px"><button onclick="saveToGitHub('Omnia field matching decisions')" style="font-size:12px;padding:6px 20px;background:#e67e22;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600">💾 Save decisions</button></div><div style="background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden"><div style="padding:16px;color:#1a5c2e;font-weight:600">All fields are linked — nothing to do 🎉</div></div><div style="margin-top:10px"><button onclick="saveToGitHub('Omnia field matching decisions')" style="font-size:12px;padding:6px 20px;background:#e67e22;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600">💾 Save decisions</button></div></div></div></div>
   <div id="mp" style="display:none;flex:1;flex-direction:column;min-height:0"></div>
 <div id="fm" style="display:none;flex:1;flex-direction:column;padding:0;min-height:0"><iframe id="fm-iframe" src="about:blank" data-src="FieldMap.html" style="width:100%;flex:1;border:none;min-height:0;height:100%" onload="try{this.contentWindow.map&amp;&amp;this.contentWindow.map.invalidateSize();}catch(e){}"></iframe></div>
+<div id="sc" style="display:none;flex:1;flex-direction:column;padding:0;min-height:0"><iframe id="sc-iframe" title="Schemes" src="about:blank" style="width:100%;flex:1;border:none;min-height:0;height:100%"></iframe></div>
 <script>/* always load the latest FieldMap, not a cached copy (07/12/26) */(function(){var f=document.getElementById('fm-iframe');if(f)f.src='FieldMap.html?v='+Date.now();})();</script>
 </div>
 <script>
@@ -727,13 +729,14 @@ function go(t){
   if(m) m.classList.remove('open');
   var b=document.getElementById('change-banner');
   if(b&&t!=='ov') b.style.display='none';
-  if(typeof fpOmniaOnly==='function'&&fpOmniaOnly())t='om';
+  if(typeof fpOmniaOnly==='function'&&fpOmniaOnly()&&t!=='sc')t='om';
 
   tab=t;
-  ['ov','pl','to','su','ai','wt','on','ad','cf','cr','gr','om','fm'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=id===t?((id==='mp'||id==='fm')?'flex':'block'):'none';});
+  ['ov','pl','to','su','ai','wt','on','ad','cf','cr','gr','om','fm','sc'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=id===t?((id==='mp'||id==='fm'||id==='sc')?'flex':'block'):'none';});
+  if(t==='sc'&&!window._scLoaded){window._scLoaded=true;var sfr=document.getElementById('sc-iframe');if(sfr)sfr.src='Schemes.html?v='+Date.now();} // Schemes page (25/12/26)
   // Lazy-load FieldMap iframe
   if(t==='fm'){var ifr=document.getElementById('fm-iframe');if(ifr)ifr.style.display='block';}
-  document.querySelectorAll('.nb').forEach(function(b,i){b.classList.toggle('act',['ov','pl','to','su','ai','wt','on','ad','cf','cr','ri','gr','om','fm'][i]===t);});
+  document.querySelectorAll('.nb').forEach(function(b,i){b.classList.toggle('act',['ov','pl','to','su','ai','wt','on','ad','cf','cr','ri','gr','om','fm','sc'][i]===t);});
   var _nc=document.getElementById('nav-cur'),_na=document.querySelector('#nav-menu .nb.act');if(_nc)_nc.textContent=_na?'· '+_na.textContent.trim():'';
   if(t==='ov')rOv();
   else if(t==='pl')rPl();
@@ -1096,14 +1099,15 @@ function fpOmniaOnly(){var u=fpUser();return !!u&&(u.role==='omnia'||u.role==='s
 function fpApplyAccess(){
   var om=fpOmniaOnly();
   document.querySelectorAll('#nav-menu .nb, #lock-btn').forEach(function(b){
-    var isOm=(b.getAttribute('onclick')||'').indexOf("go('om')")>=0;
+    var isOm=(b.getAttribute('onclick')||'').search(/go\('(om|sc)'\)/)>=0;
     if(om&&!isOm)b.style.display='none';
   });
   var cb=document.getElementById('change-banner');if(om&&cb)cb.style.display='none';
   var hsh=(location.hash||'').toLowerCase();
   var subMap={'#spraylist':'plist','#fertlist':'flist','#recs':'rec','#alerts':'alerts'};
   if(subMap[hsh])window._omSub=subMap[hsh];
-  if(om||subMap[hsh])go('om');
+  if(hsh==='#schemes')go('sc');
+  else if(om||subMap[hsh])go('om');
 }
 function fpAccessWhenReady(){var n=0;(function t(){if(typeof go==='function'&&document.getElementById('om')&&typeof rOm==='function'){try{fpApplyAccess();}catch(e){}}else if(n++<100)setTimeout(t,100);})();}
 function fpLogout(){localStorage.removeItem('fp_user');location.reload();}
