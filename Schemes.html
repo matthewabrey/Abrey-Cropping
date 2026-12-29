@@ -52,9 +52,15 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;d
 .map path{vector-effect:non-scaling-stroke}.fd{fill:light-dark(#fbfbf2,#1d3642);stroke:light-dark(#9aa58c,#4d6b78);stroke-width:1}.zm{position:absolute;right:8px;top:8px;display:grid;gap:6px}
 #codes{display:flex;gap:6px;overflow-x:auto;padding:10px 0}#codes button{flex:none;display:flex;gap:6px;align-items:center;font-size:14px}
 .two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}label.f{display:block;font-weight:600;margin:10px 0}
+#jm{border:0;padding:0;margin:auto;width:min(100%,900px);max-width:100%;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}#jm::backdrop{background:#0008}
+#jm .hd{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}#jm .bd{padding:0 16px 40px}
+#jm .es{display:flex;gap:8px;overflow-x:auto;padding:10px 0}#jm .es button{flex:none}#jm .es [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#jm text{font-size:var(--fs);font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:calc(var(--fs)*.22);paint-order:stroke;text-anchor:middle;pointer-events:none}
+#jm .dn{opacity:.3}#jm .li{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 0}#jm .li[aria-pressed=true]{background:var(--sea);padding-inline:8px}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 <main class="w" id="main"><p id="load">Loading the field list…</p></main>
+<dialog id="jm" aria-labelledby="jt"></dialog>
 <p class="w sm soft" id="sync" role="status"></p>
 <script>
 {
@@ -115,7 +121,7 @@ function jobCard(o,ws,we){const by={};o.L.forEach(a=>(by[a.e]??=[]).push(a));con
  const left=Math.round((o.e-(ws>today?ws:today))/D)+1,w=o.t==='k'?`Leave until ${fmy(o.e)}`:o.s>we?`Opens ${fmy(o.s)}`:o.s>=ws?`Can start ${fmy(o.s)}, finish by ${fmy(o.e)}`:left<=21?`Finish by ${fmy(o.e)}, last ${left} days`:`Open until ${fmy(o.e)}`;
  return `<article class="job ${o.t==='k'?'keep':''}"><h3><i class="sw" style="background:${op(o.c).col}"></i>${o.n}</h3><p class="when">${w}</p><p>${o.tx}</p>
  ${Object.entries(by).map(([e,L])=>`<p><b>${e}</b>: ${L[0].ha?L.length+(L.length>1?' areas, ':' area, ')+tot(L):esc(L[0].n)}${L.every(a=>a.w===6)?', 6 m wide':''}</p>`).join('')}
- ${o.t==='do'?`<p class="soft sm">${dn} of ${o.L.length} done</p><div class="row"><button class="go" data-plan="${o.key}">Make a driver plan</button></div>`:''}</article>`}
+ ${o.t==='do'?`<p class="soft sm">${dn} of ${o.L.length} done</p>`:''}<div class="row">${jobL(o).some(shp)?`<button data-jm="${o.key}">Show map</button>`:'<span class="soft sm">No map: locations are not recorded.</span>'}${o.t==='do'?`<button class="go" data-plan="${o.key}">Make a driver plan</button>`:''}</div></article>`}
 function vJobs(){const mon=add(today,-((today.getDay()+6)%7)+7*S.wk),sun=add(mon,6),L=areas(),all=occ(mon,add(sun,56),L),now=all.filter(o=>o.s<=sun);
  const st=now.filter(o=>o.t==='do'&&o.s>=mon),opn=now.filter(o=>o.t==='do'&&o.s<mon).sort((a,b)=>a.e-b.e),kp=now.filter(o=>o.t==='k'),up=all.filter(o=>o.s>sun&&o.t==='do');
  const y=mon.getFullYear(),yd=d=>Math.max(0,Math.min(100,(d-md(y,'01-01'))/(md(y,'12-31')-md(y,'01-01'))*100)),cs=[...new Set(L.map(cd))].filter(c=>O[c]?.j).sort((a,b)=>Object.keys(O).indexOf(a)-Object.keys(O).indexOf(b));
@@ -176,11 +182,12 @@ function ics(){const L=areas(),J=occ(today,add(today,365),L),z=d=>`${d.getFullYe
  return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Estate schemes//EN\r\n'+J.filter(o=>o.t==='do').flatMap(o=>{const w=[...new Set(o.L.map(a=>a.e))].join(', ');return[o.s>=today?ev(o.key+'-s',o.s,'Can start: '+o.n+' ('+w+')',o.tx):'',ev(o.key+'-e',o.e,'Last day: '+o.n+' ('+w+')',o.tx)]}).filter(Boolean).join('\r\n')+'\r\nEND:VCALENDAR'}
 async function give(fn,data){try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return 'Downloaded.'}catch{return 'Could not download it here. Try a computer.'}}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-a]');if(!b)return;const d=b.dataset;
- if(d.e){S.est=d.e;S.sel='';S.code='';draw()}else if(d.tab){S.tab=d.tab;draw();}
+ if(d.jm)jmOpen(d.jm);else if(d.jx!==undefined)$('#jm').close();else if(d.je){jm.e=d.je;jmDraw()}else if(d.jz){const s=$('#jm svg'),b=box([{p:shp(A.find(a=>a.id===d.jz))}]),m=Math.max(b[2],b[3])*.5;vb=[b[0]-m,b[1]-m,b[2]+2*m,b[3]+2*m];s.setAttribute('viewBox',vb.join(' '));jmPick(d.jz);$('#jm .map').scrollIntoView({block:'center'})}else if(d.a&&jm){if(!moved)jmPick(d.a)}
+ else if(d.e){S.est=d.e;S.sel='';S.code='';draw()}else if(d.tab){S.tab=d.tab;draw();}
  else if(d.wk!==undefined){S.wk=d.wk==='0'?0:S.wk+ +d.wk;draw(1)}else if(d.plan){setPlan(d.plan);S.tab='plan';draw();scrollTo(0,0)}
  else if(d.more!==undefined){S.more=1;draw(1)}else if(d.ok){save('over',d.ok,{...over[d.ok],ok:fmy(today)});draw(1)}
  else if(d.a&&S.tab==='map'&&!moved){S.sel=d.a;const a=A.find(a=>a.id===d.a);$('#pick').innerHTML=`<h3 style="margin-top:14px">${esc(a.f)}</h3>${areaRow(a)}`}
- else if(d.c!==undefined){S.code=d.c;draw(1)}else if(d.z){const s=$('.map svg'),v=s.dataset.v.split(' ').map(Number);if(d.z==='0')vb=null;else{const c=vb||v,k=+d.z;vb=[c[0]+c[2]*(1-k)/2,c[1]+c[3]*(1-k)/2,c[2]*k,c[3]*k]}s.setAttribute('viewBox',(vb||v).join(' '))}
+ else if(d.c!==undefined){S.code=d.c;draw(1)}else if(d.z){const s=$('.map svg'),v=s.dataset.v.split(' ').map(Number);if(d.z==='0')vb=null;else{const c=vb||v,k=+d.z;vb=[c[0]+c[2]*(1-k)/2,c[1]+c[3]*(1-k)/2,c[2]*k,c[3]*k]}s.setAttribute('viewBox',(vb||v).join(' '));if(jm)names()}
  else if(d.d){ev.preventDefault();save('done',d.d,done[d.d]?null:{at:fmy(new Date())});draw(1)}
  else if(d.all!==undefined){const o=jobs().find(o=>o.key===S.plan.key);S.plan.ids=d.all&&o?o.L.filter(a=>S.est==='All'||a.e===S.est).map(a=>a.id):[];draw(1)}
  else if(d.open){S.plan={...plans[d.open],id:d.open,ids:[...plans[d.open].ids]};draw();scrollTo(0,0)}else if(d.del){if(b.textContent==='Delete'){b.textContent='Tap again to delete'}else{save('plans',d.del,null);draw(1)}}
@@ -191,13 +198,40 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){S.q=t.value;const p=t.selectionStart;draw(1);const q=$('#q');q.focus();q.setSelectionRange(p,p)}else if(/^p-/.test(t.id))S.plan[t.id.slice(2)]=t.value});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='pj'){if(t.value)setPlan(t.value);else S.plan=null;draw(1)}else if(t.id==='mest'){S.mEst=t.value;S.code='';S.sel='';draw(1)}else if(d.t){const i=S.plan.ids;t.checked?i.push(d.t):i.splice(i.indexOf(d.t),1);draw(1)}else if(d.code){save('over',d.code,t.value?{...over[d.code],c:t.value}:null);draw(1)}});
 // drag and pinch on the main map
-let P=new Map(),moved=false,base=null;const ms=e=>S.tab==='map'&&e.target.closest?.('.map svg');
+let P=new Map(),moved=false,base=null;const ms=e=>(jm||S.tab==='map')&&e.target.closest?.('.map svg');
 document.addEventListener('pointerdown',e=>{const s=ms(e);if(!s)return;moved=false;P.set(e.pointerId,[e.clientX,e.clientY]);vb??=s.dataset.v.split(' ').map(Number);base={v:[...vb],p:[...P.values()].map(x=>[...x])}});
 document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!base)return;P.set(e.pointerId,[e.clientX,e.clientY]);const s=$('.map svg');if(!s)return;const r=s.getBoundingClientRect(),q=[...P.values()],b=base,k=Math.max(b.v[2]/r.width,b.v[3]/r.height);let v=b.v;
  if(q.length===1){const dx=q[0][0]-b.p[0][0],dy=q[0][1]-b.p[0][1];if(Math.hypot(dx,dy)>6)moved=true;v=[v[0]-dx*k,v[1]-dy*k,v[2],v[3]]}else if(b.p.length>1){moved=true;const D0=Math.hypot(b.p[0][0]-b.p[1][0],b.p[0][1]-b.p[1][1]),D1=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),z=D0/Math.max(D1,1);v=[v[0]+v[2]*(1-z)/2,v[1]+v[3]*(1-z)/2,v[2]*z,v[3]*z]}
- vb=v;s.setAttribute('viewBox',v.join(' '))});
+ vb=v;s.setAttribute('viewBox',v.join(' '));if(jm)names()});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{P.delete(e.pointerId);base=P.size&&vb?{v:[...vb],p:[...P.values()].map(x=>[...x])}:null});
-document.addEventListener('wheel',e=>{const s=ms(e);if(!s)return;e.preventDefault();vb??=s.dataset.v.split(' ').map(Number);const k=e.deltaY>0?1.2:.83;vb=[vb[0]+vb[2]*(1-k)/2,vb[1]+vb[3]*(1-k)/2,vb[2]*k,vb[3]*k];s.setAttribute('viewBox',vb.join(' '))},{passive:false});
+document.addEventListener('wheel',e=>{const s=ms(e);if(!s)return;e.preventDefault();vb??=s.dataset.v.split(' ').map(Number);const k=e.deltaY>0?1.2:.83;vb=[vb[0]+vb[2]*(1-k)/2,vb[1]+vb[3]*(1-k)/2,vb[2]*k,vb[3]*k];s.setAttribute('viewBox',vb.join(' '));if(jm)names()},{passive:false});
+// Map of one job: opens over the page from the button on a job card.
+const AL={'Euston|Thorns White Shed':['Thornes Whiteshed'],'Euston|Lime Kiln Euston':['Lime Kiln (Eus) (A)','Lime Kiln (Eus) (B)'],'Euston|Table Land':['Tableland'],'Euston|R H Side of Road':['R H Side of the Road'],'Euston|Sapiston 10 Acres':['Sap 10 Acres'],'Euston|36 Acre':['36 Acres'],'Euston|Tin Shed':['Tin Shed (Veg)','Tin Shed (cereal)'],'Euston|Big Honda (Cereals)':['Big Hodna (Cereals)'],'Euston|Old Beyton Grove':['Old Beyt Grove'],'Euston|Anne Harts':['Ann Harts'],'Euston|Pit Field Euston':['Pit Field'],'Wretham|Larkshall 04 + 5':['Larkshall 04 & 05'],'Wretham|Mount Epping Top':['M.Epping Top'],'Wretham|Stackyard':['Stackyard HF'],'Wretham|Whitegate Wretham':['Whitegate (Wret)'],'Wretham|Big Brinks & Gregsons':['Big Brinks + Gregsons'],'Pickenham|Brick Kiln Pickenham':['Brick Kiln RPA'],'Chandler|Park 38':['Park 38 RPA'],'Chandler|Park 20':['Park 20 RPA'],'Chandler|23 Brek':['23 Brek RPA'],'Chandler|Lower Brandy':['Lower Brandy RPA'],'Chandler|Searchlight North':['Searchlight RPA'],'Chandler|Searchlight South':['Searchlight RPA'],'Chandler|Lime Kiln Riddlesworth':['Lime Kiln RPA'],'Chandler|Home Breck & Lilac Row':['Home Breck','Lilac Row']};
+const shp=a=>{if(a.p)return a.p;const n=AL[a.e+'|'+a.f]||[a.f],p=F.filter(f=>f.e===a.e&&n.includes(f.n)).flatMap(f=>f.p);return p.length?p:null};
+const whole=a=>/^(CC|SAM2)$/.test(cd(a));
+const jobL=o=>o.c==='AB12'?areas().filter(a=>cd(a)==='AB9'&&o.L.some(x=>x.e===a.e)&&(!a.end||iso(a.end)>=o.s)):o.L;
+let jm=null;
+// keep names one size on screen, and drop any that would sit on top of another
+function names(){const s=$('#jm svg');if(!s)return;const v=s.getAttribute('viewBox').split(' ').map(Number),r=s.getBoundingClientRect(),k=Math.max(v[2]/r.width,v[3]/r.height),h=13*k,put=[];s.style.setProperty('--fs',h+'px');
+ const T=[...s.querySelectorAll('text')].sort((a,b)=>(b.dataset.n===jm.sel)-(a.dataset.n===jm.sel));T.forEach(t=>{const x=+t.getAttribute('x'),y=+t.getAttribute('y'),w=t.textContent.length*h*.3,hit=put.some(p=>Math.abs(p[0]-x)<p[2]+w&&Math.abs(p[1]-y)<h*1.15);t.style.display=hit?'none':'';if(!hit)put.push([x,y,w])})}
+function jmPick(id){jm.sel=id;const a=A.find(a=>a.id===id),o=jm.o,d=done[o.key+'__'+id];
+ $('#jpick').innerHTML=`<p><b>${esc(a.f)}</b><br>${size(a)||esc(a.n)}${size(a)&&a.n?'. '+esc(a.n):''}${a.cr?'<br><span class="sm">2027 crop: '+esc(a.cr)+'</span>':''}${d?'<br><span class="sm">Done '+esc(d.at)+' '+esc(d.by||'')+'</span>':''}${!a.p&&!whole(a)?'<br><span class="sm">The whole field is outlined. The exact spot is not mapped.</span>':''}${a.ll?`<br><a href="https://www.google.com/maps/search/?api=1&query=${a.ll.join(',')}" target="_blank" rel="noopener">Directions</a>`:''}</p>`;
+ document.querySelectorAll('#jm .li').forEach(b=>b.setAttribute('aria-pressed',b.dataset.jz===id));names()}
+function jmDraw(){const o=jm.o,all=jobL(o),E=ES.filter(e=>all.some(a=>a.e===e));if(!E.includes(jm.e))jm.e=E[0];vb=null;jm.sel='';
+ const L=all.filter(a=>a.e===jm.e).sort((a,b)=>a.f.localeCompare(b.f,'en',{numeric:true})),M=L.map(a=>({a,p:shp(a)})).filter(x=>x.p),un=L.filter(a=>!shp(a)),fs=F.filter(f=>f.e===(jm.e==='Manor Farm'?'Wretham':jm.e)),c=op(o.c==='AB12'?'AB9':o.c).col,seen=new Set(),dn=M.some(x=>isDone(o,x.a)),dash=M.some(x=>!x.a.p&&!whole(x.a));
+ const v=M.length&&box(M).map(Math.round);
+ $('#jm').innerHTML=`<div class="hd"><h3 id="jt">${o.n}</h3><button data-jx>Close</button></div><div class="bd"><p class="when">${o.t==='k'?'Leave until':fmy(o.s)+' to'} ${fmy(o.e)}</p>
+ ${o.c==='AB12'?'<p class="flag">Feeding stations are not recorded, so this shows the winter bird food plots.</p>':''}
+ ${E.length>1?`<div class="es" role="group" aria-label="Estate on the map">${E.map(e=>`<button aria-pressed="${e===jm.e}" data-je="${e}">${e}</button>`).join('')}</div>`:''}
+ <p><b>${jm.e}</b>: ${L.length} area${L.length>1?'s':''}${L[0].ha?', '+tot(L):''}${L.every(a=>a.w===6)?', 6 m wide':''}</p>
+ ${v?`<div class="map"><svg viewBox="${v.join(' ')}" data-v="${v.join(' ')}" role="img" aria-label="Map of ${o.n}, ${jm.e}">${fs.map(f=>`<path class="fd" d="${pth(f.p)}"/>`).join('')}${M.map(({a,p})=>`<path data-a="${a.id}" class="${isDone(o,a)?'dn':''}" fill="${c}" stroke="${c}" stroke-width="3" fill-rule="evenodd" ${a.p||whole(a)?'':'fill-opacity=".15" stroke-dasharray="6 4"'} d="${pth(p)}"/>`).join('')}${M.map(({a,p})=>{if(seen.has(a.f))return'';seen.add(a.f);const[x,y]=mid1(p);return `<text data-n="${a.id}" x="${x}" y="${y}">${esc(a.f)}</text>`}).join('')}</svg><div class="zm"><button data-z=".6" aria-label="Zoom in">+</button><button data-z="1.6" aria-label="Zoom out">−</button><button data-z="0">All</button></div></div>`:'<p>None of these areas are mapped yet.</p>'}
+ ${dash||dn?`<p class="sm soft">${dash?'Dashed means the whole field is outlined because the exact spot is not mapped. ':''}${dn?'Faded means done.':''}</p>`:''}
+ <div id="jpick" aria-live="polite">${v?'<p class="soft">Tap an area, or a name below to zoom to it.</p>':''}</div>
+ ${M.map(({a})=>`<button class="li" aria-pressed="false" data-jz="${a.id}"><b>${esc(a.f)}</b><br><span class="sm">${size(a)||esc(a.n)}${isDone(o,a)?'. Done':''}</span></button>`).join('')}
+ ${un.length?`<h3 style="margin-top:20px">Not on the map</h3>${un.map(a=>`<p><b>${esc(a.f)}</b><br><span class="sm">${size(a)||esc(a.n)}</span></p>`).join('')}`:''}</div>`;names()}
+function jmOpen(key){const o=occ(add(today,-400),add(today,1200),areas()).find(o=>o.key===key);if(!o)return;jm={o,e:S.est==='All'?'':S.est,sel:''};const d=$('#jm');d.showModal();jmDraw();d.scrollTop=0}
+$('#jm').addEventListener('close',()=>{jm=null;vb=null;P.clear();base=null;$('#jm').innerHTML=''});
+addEventListener('resize',()=>{if(jm)names()});
 const start=async()=>{if(!user?.emp){$('#main').innerHTML='<p>Sign in to FieldPlan first, then come back to Schemes.</p><p><a href="FieldPlan.html" target="_top">Open FieldPlan</a></p>';return}
  try{plans=JSON.parse(localStorage.getItem('fp_scheme_plans'))||{}}catch{}
  draw();try{[A,F]=await Promise.all(['schemes_areas.json','schemes_fields.json'].map(u=>fetch(u+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()})));draw()}catch{$('#main').innerHTML='<p>The field list did not load. Reload the page to try again.</p>';return}
